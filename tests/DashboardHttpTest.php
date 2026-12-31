@@ -66,6 +66,7 @@ final class DashboardHttpTest extends TestCase
             ->get('/kaveh/dashboard')
             ->assertOk()
             ->assertSee('id="servers-strip"', false)
+            ->assertSee('server-card', false)
             ->assertSee('const esc =', false);
     }
 

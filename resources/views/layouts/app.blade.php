@@ -262,25 +262,38 @@
             box-shadow: var(--shadow);
         }
 
-        /* Pulse-style board: compact wrapping host cards */
+        /* Pulse-style board: individual metric cards side by side */
         .servers-strip {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-        }
-        .server-chip {
             display: flex;
             flex-direction: column;
-            gap: 0.65rem;
-            min-width: 0;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .server-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .server-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+        .server-chip,
+        .server-card {
             background: var(--panel);
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 0.75rem 0.85rem;
             box-shadow: var(--shadow);
+            min-width: 0;
         }
-        .server-chip .host {
+        .server-card {
+            flex: 1 1 200px;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .server-chip .host,
+        .server-group .host {
             display: flex;
             align-items: center;
             gap: 0.45rem;
@@ -290,29 +303,19 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        .server-chip .dot {
+        .server-chip .dot,
+        .server-group .dot {
             width: 0.55rem; height: 0.55rem; border-radius: 999px;
             background: var(--muted);
             flex: 0 0 auto;
         }
-        .server-chip .dot.on { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
-        .server-metrics {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.45rem;
-        }
-        .server-tile {
-            background: var(--panel-2);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.45rem 0.55rem;
-            min-width: 0;
-        }
-        .server-tile.storage { grid-column: 1 / -1; }
+        .server-chip .dot.on,
+        .server-group .dot.on { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
         .server-metric { min-width: 0; }
         .server-metric .label { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-        .server-metric .value { font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-        .spark { width: 100%; height: 28px; display: block; margin-top: 0.3rem; }
+        .server-metric .value { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .spark-box { height: 36px; position: relative; margin-top: 0.15rem; }
+        .spark { width: 100% !important; height: 100% !important; display: block; }
         .disk-rings { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
         .disk-ring {
             --p: 0;
@@ -495,7 +498,7 @@
         }
         @media (max-width: 720px) {
             .pcard, .pcard.span-6, .pcard.span-8, .pcard.span-12 { grid-column: span 12; }
-            .servers-strip { grid-template-columns: 1fr; }
+            .server-card { flex-basis: 100%; max-width: none; }
         }
         .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
         .stat h3 { margin: 0; font-size: 0.8rem; color: var(--muted); font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }

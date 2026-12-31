@@ -201,7 +201,8 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
         }],
       },
       options: {
-        responsive: false,
+        responsive: true,
+        maintainAspectRatio: false,
         animation: false,
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         scales: { x: { display: false }, y: { display: false } },
@@ -239,24 +240,24 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
         : memLabel;
       const host = s.hostname || 'host';
       return `
-        <article class="server-chip" data-host="${esc(host)}">
+        <section class="server-group" data-host="${esc(host)}">
           <div class="host" title="${esc(host)}"><span class="dot ${s.online ? 'on' : ''}"></span>${esc(host)}</div>
-          <div class="server-metrics">
-            <div class="server-tile">
+          <div class="server-row">
+            <article class="server-card">
               <div class="server-metric">
                 <div class="label">CPU</div>
                 <div class="value">${s.cpu_percent == null ? '—' : Number(s.cpu_percent).toFixed(0)+'%'}</div>
               </div>
-              <canvas class="spark" id="spark-cpu-${idx}" width="110" height="28"></canvas>
-            </div>
-            <div class="server-tile">
+              <div class="spark-box"><canvas class="spark" id="spark-cpu-${idx}"></canvas></div>
+            </article>
+            <article class="server-card">
               <div class="server-metric">
                 <div class="label">Memory</div>
                 <div class="value">${esc(memText)}</div>
               </div>
-              <canvas class="spark" id="spark-mem-${idx}" width="110" height="28"></canvas>
-            </div>
-            <div class="server-tile storage">
+              <div class="spark-box"><canvas class="spark" id="spark-mem-${idx}"></canvas></div>
+            </article>
+            <article class="server-card">
               <div class="server-metric">
                 <div class="label">Storage</div>
               </div>
@@ -266,9 +267,9 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
                     <span>${fmtGb(d.used_gb)}<br>${fmtGb(d.total_gb)}</span>
                   </div>`).join('') : '<span class="muted" style="font-size:.8rem">No disks</span>'}
               </div>
-            </div>
+            </article>
           </div>
-        </article>`;
+        </section>`;
     }).join('');
 
     servers.forEach((s, idx) => {
