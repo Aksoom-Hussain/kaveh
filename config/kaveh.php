@@ -238,6 +238,8 @@ return [
         'max_decompressed_bytes' => (int) env('KAVEH_MAX_DECOMPRESSED_BYTES', 16 * 1024 * 1024),
         // Ingest POSTs per minute, keyed by Authorization header (falls back to IP).
         'ingest_rate_limit' => (int) env('KAVEH_INGEST_RATE_LIMIT', 600),
+        // Public /kaveh/register stays open only for first-user bootstrap unless this is true.
+        'allow_registration' => filter_var(env('KAVEH_ALLOW_REGISTRATION', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
 ];

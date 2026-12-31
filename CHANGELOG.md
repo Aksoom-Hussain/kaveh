@@ -5,6 +5,30 @@ All notable changes to `aksoom-hussain/kaveh` are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.6] - 2026-12-31
+
+### Security
+
+- **Stored XSS on the dashboard** — Overview cards wrote request URIs, exception messages, SQL, hostnames, and user labels into `innerHTML` without escaping. Those values now go through an HTML escape before render.
+- **Public registration** — `/kaveh/register` stays available only while the user table is empty (first-user bootstrap). After that it returns 404 unless `KAVEH_ALLOW_REGISTRATION=true`.
+- **Ingest field caps** — Reject events whose `name`, `hostname`, `id`, `trace_id`, `environment`, or `level` exceed the database column widths, or whose `context` / `user` JSON is oversized.
+
+### Changed
+
+- **Server usage cards** — Host stats render as compact wrapping cards (CPU, memory, storage) instead of one wide horizontal strip.
+
+## [0.2.5] - 2026-10-20
+
+### Fixed
+
+- Removed the non-existent `illuminate/foundation` Composer requirement so installs resolve on Laravel 11–13.
+
+## [0.2.4] - 2026-10-20
+
+### Added
+
+- Client circuit breaker, connect timeout, and Octane-safe fallback so a down monitor cannot stall the app.
+
 ## [0.2.3] - 2026-10-20
 
 ### Fixed

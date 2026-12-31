@@ -16,7 +16,9 @@
         </div>
         @error('email')<p style="color:var(--danger)">{{ $message }}</p>@enderror
         <button type="submit">Sign in</button>
-        <p style="margin-top:1rem"><a href="{{ route('kaveh.register') }}">Create an account</a></p>
+        @if(\Kaveh\Server\Http\Controllers\AuthController::registrationOpen())
+            <p style="margin-top:1rem"><a href="{{ route('kaveh.register') }}">Create an account</a></p>
+        @endif
     </form>
 </div>
 @endsection

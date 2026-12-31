@@ -12,6 +12,8 @@ Protect `/kaveh` with the `viewKaveh` gate (same pattern as Telescope’s `viewT
 
 Never leave the default “open in local only” gate unchanged on a public server without reviewing who can register/login.
 
+`/kaveh/register` is open only while no users exist. After the first account, registration returns 404 unless `KAVEH_ALLOW_REGISTRATION=true`.
+
 ## Redaction
 
 Client redactor strips secret-looking keys from context and headers before events leave the app. Matching is substring-based over a built-in pattern list (`password`, `token`, `apikey`, `auth`, `cookie`, `ssn`, …), so `accessToken` and `X-Auth-Token` are covered without being listed. `kaveh.redact.keys` **adds** to that floor rather than replacing it. It is blunt on purpose — `auth` also masks `author`. Still avoid putting raw secrets in `Kaveh::track()` context.

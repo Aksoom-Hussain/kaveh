@@ -21,7 +21,32 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
+        abort_unless(self::registrationOpen(), 404);
+
         return view('kaveh::auth.register');
+    }
+
+    /**
+     * Open registration is a takeover path on a public dashboard. Allow it only
+     * for first-user bootstrap, or when the host opts in with
+     * KAVEH_ALLOW_REGISTRATION=true.
+     */
+    public static function registrationOpen(): bool
+    {
+        if ((bool) config('kaveh.server.allow_registration', false)) {
+            return true;
+        }
+
+        $userModel = config('kaveh.server.user_model', \App\Models\User::class);
+        if (! is_string($userModel) || ! class_exists($userModel)) {
+            return false;
+        }
+
+        try {
+            return $userModel::query()->count() === 0;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function login(Request $request): RedirectResponse
@@ -44,6 +69,8 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        abort_unless(self::registrationOpen(), 404);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'unique:users,email'],

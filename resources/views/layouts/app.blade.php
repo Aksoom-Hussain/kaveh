@@ -262,24 +262,22 @@
             box-shadow: var(--shadow);
         }
 
-        /* Pulse-style board */
+        /* Pulse-style board: compact wrapping host cards */
         .servers-strip {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
             gap: 0.75rem;
-            overflow-x: auto;
-            padding-bottom: 0.25rem;
             margin-bottom: 1rem;
         }
         .server-chip {
             display: flex;
-            align-items: center;
-            gap: 0.85rem;
-            flex: 0 0 auto;
-            min-width: min(100%, 520px);
+            flex-direction: column;
+            gap: 0.65rem;
+            min-width: 0;
             background: var(--panel);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 0.7rem 1rem;
+            padding: 0.75rem 0.85rem;
             box-shadow: var(--shadow);
         }
         .server-chip .host {
@@ -287,18 +285,35 @@
             align-items: center;
             gap: 0.45rem;
             font-weight: 600;
-            min-width: 7rem;
+            font-size: .88rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .server-chip .dot {
             width: 0.55rem; height: 0.55rem; border-radius: 999px;
             background: var(--muted);
+            flex: 0 0 auto;
         }
         .server-chip .dot.on { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
-        .server-metric { min-width: 4.5rem; }
-        .server-metric .label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-        .server-metric .value { font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-        .spark { width: 72px; height: 28px; display: block; }
-        .disk-rings { display: flex; gap: 0.55rem; align-items: center; }
+        .server-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+        }
+        .server-tile {
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.45rem 0.55rem;
+            min-width: 0;
+        }
+        .server-tile.storage { grid-column: 1 / -1; }
+        .server-metric { min-width: 0; }
+        .server-metric .label { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+        .server-metric .value { font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .spark { width: 100%; height: 28px; display: block; margin-top: 0.3rem; }
+        .disk-rings { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
         .disk-ring {
             --p: 0;
             width: 52px; height: 52px;
@@ -480,7 +495,7 @@
         }
         @media (max-width: 720px) {
             .pcard, .pcard.span-6, .pcard.span-8, .pcard.span-12 { grid-column: span 12; }
-            .server-chip { min-width: 92vw; }
+            .servers-strip { grid-template-columns: 1fr; }
         }
         .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
         .stat h3 { margin: 0; font-size: 0.8rem; color: var(--muted); font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }

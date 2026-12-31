@@ -267,7 +267,7 @@ final class InstallCommand extends Command
     {
         $userModel = config('kaveh.server.user_model', \App\Models\User::class);
         if (! class_exists($userModel)) {
-            $this->warn('User model not found; skip seeding. Register at /kaveh/register instead.');
+            $this->warn('User model not found; skip seeding. Register at /kaveh/register while no users exist.');
 
             return;
         }

@@ -10,7 +10,7 @@ php artisan kaveh:install --role=server --non-interactive
 php artisan migrate
 ```
 
-Open `https://your-host/kaveh/login`, register the first user, then:
+Open `https://your-host/kaveh/login`, register the first user (registration closes after that unless `KAVEH_ALLOW_REGISTRATION=true`), then:
 
 1. **Projects** → create a project (e.g. `Shop`)
 2. **Issue API key** → copy the `kv_…` value once

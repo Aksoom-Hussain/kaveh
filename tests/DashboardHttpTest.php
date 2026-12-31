@@ -57,6 +57,18 @@ final class DashboardHttpTest extends TestCase
         $this->actingAs($user)->followingRedirects()->get($uri)->assertStatus(200);
     }
 
+    public function test_overview_escapes_dashboard_html_and_renders_server_cards(): void
+    {
+        $user = $this->member();
+
+        $this->actingAs($user)
+            ->followingRedirects()
+            ->get('/kaveh/dashboard')
+            ->assertOk()
+            ->assertSee('id="servers-strip"', false)
+            ->assertSee('const esc =', false);
+    }
+
     public function test_the_package_registers_the_organizations_relation_on_the_host_user_model(): void
     {
         $user = $this->member();

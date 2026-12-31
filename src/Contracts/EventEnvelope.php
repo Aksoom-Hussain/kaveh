@@ -6,6 +6,20 @@ namespace Kaveh\Contracts;
 
 final class EventEnvelope
 {
+    public const MAX_ID_LENGTH = 255;
+
+    public const MAX_NAME_LENGTH = 255;
+
+    public const MAX_HOSTNAME_LENGTH = 255;
+
+    public const MAX_ENVIRONMENT_LENGTH = 64;
+
+    public const MAX_LEVEL_LENGTH = 32;
+
+    public const MAX_TRACE_ID_LENGTH = 255;
+
+    public const MAX_CONTEXT_BYTES = 65536;
+
     /**
      * @param  array<string, mixed>  $context
      * @param  list<string>  $tags
@@ -107,10 +121,36 @@ final class EventEnvelope
 
         if (! isset($data['name']) || ! is_string($data['name']) || $data['name'] === '') {
             $errors[] = 'name is required';
+        } elseif (strlen($data['name']) > self::MAX_NAME_LENGTH) {
+            $errors[] = 'name exceeds '.self::MAX_NAME_LENGTH.' characters';
+        }
+
+        foreach ([
+            'id' => self::MAX_ID_LENGTH,
+            'hostname' => self::MAX_HOSTNAME_LENGTH,
+            'environment' => self::MAX_ENVIRONMENT_LENGTH,
+            'level' => self::MAX_LEVEL_LENGTH,
+            'trace_id' => self::MAX_TRACE_ID_LENGTH,
+        ] as $field => $max) {
+            if (isset($data[$field]) && is_string($data[$field]) && strlen($data[$field]) > $max) {
+                $errors[] = $field.' exceeds '.$max.' characters';
+            }
         }
 
         if (isset($data['context']) && ! is_array($data['context'])) {
             $errors[] = 'context must be an object/array';
+        } elseif (isset($data['context']) && is_array($data['context'])) {
+            $encoded = json_encode($data['context']);
+            if ($encoded !== false && strlen($encoded) > self::MAX_CONTEXT_BYTES) {
+                $errors[] = 'context exceeds '.self::MAX_CONTEXT_BYTES.' bytes';
+            }
+        }
+
+        if (isset($data['user']) && is_array($data['user'])) {
+            $encoded = json_encode($data['user']);
+            if ($encoded !== false && strlen($encoded) > 2048) {
+                $errors[] = 'user exceeds 2048 bytes';
+            }
         }
 
         if (isset($data['tags']) && ! is_array($data['tags'])) {

@@ -37,5 +37,14 @@ final class EventEnvelopeTest extends TestCase
             'name' => 'system.stats',
             'context' => ['cpu_percent' => 12.5],
         ]));
+        $this->assertNotEmpty(EventEnvelope::validate([
+            'type' => 'request',
+            'name' => str_repeat('a', EventEnvelope::MAX_NAME_LENGTH + 1),
+        ]));
+        $this->assertNotEmpty(EventEnvelope::validate([
+            'type' => 'system',
+            'name' => 'system.stats',
+            'hostname' => str_repeat('h', EventEnvelope::MAX_HOSTNAME_LENGTH + 1),
+        ]));
     }
 }

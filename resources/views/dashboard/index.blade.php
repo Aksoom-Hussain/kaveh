@@ -107,7 +107,7 @@
         </div>
         <div class="pcard-body">
             <p class="muted" style="margin:0 0 .65rem;font-size:.88rem;line-height:1.45">
-                For the server strip above, run a Pulse-style worker on each app host:
+                For the server cards above, run a Pulse-style worker on each app host:
                 <code>php artisan kaveh:check</code> under supervisord.
             </p>
             <div class="onboard-copyrow stack">
@@ -169,12 +169,16 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
   const charts = {};
   const LAYOUT_KEY = 'kaveh.cardOrder.v1';
 
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+
   const emptyHtml = (label = 'No results') => `
     <div class="pcard-empty">
       <svg width="40" height="18" viewBox="0 0 40 18" fill="none" aria-hidden="true">
         <path d="M1 12 C6 4, 10 16, 15 9 S25 2, 30 10 S36 15, 39 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       </svg>
-      <span>${label}</span>
+      <span>${esc(label)}</span>
     </div>`;
 
   const fmt = (n) => Number(n || 0).toLocaleString();
@@ -230,30 +234,41 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
       const memLabel = (s.memory_used_mb != null && s.memory_total_mb != null)
         ? `${fmtGb(s.memory_used_mb/1024)} / ${fmtGb(s.memory_total_mb/1024)}`.replace(/GB/g,'GB')
         : (s.memory_percent != null ? `${Number(s.memory_percent).toFixed(0)}%` : '—');
-      // nicer mem display as GB when totals look like MB
       const memText = (s.memory_used_mb != null && s.memory_total_mb != null)
         ? `${(s.memory_used_mb/1024).toFixed(1)}GB / ${(s.memory_total_mb/1024).toFixed(1)}GB`
         : memLabel;
+      const host = s.hostname || 'host';
       return `
-        <div class="server-chip" data-host="${s.hostname}">
-          <div class="host"><span class="dot ${s.online ? 'on' : ''}"></span>${s.hostname || 'host'}</div>
-          <div class="server-metric">
-            <div class="label">CPU</div>
-            <div class="value">${s.cpu_percent == null ? '—' : Number(s.cpu_percent).toFixed(0)+'%'}</div>
+        <article class="server-chip" data-host="${esc(host)}">
+          <div class="host" title="${esc(host)}"><span class="dot ${s.online ? 'on' : ''}"></span>${esc(host)}</div>
+          <div class="server-metrics">
+            <div class="server-tile">
+              <div class="server-metric">
+                <div class="label">CPU</div>
+                <div class="value">${s.cpu_percent == null ? '—' : Number(s.cpu_percent).toFixed(0)+'%'}</div>
+              </div>
+              <canvas class="spark" id="spark-cpu-${idx}" width="110" height="28"></canvas>
+            </div>
+            <div class="server-tile">
+              <div class="server-metric">
+                <div class="label">Memory</div>
+                <div class="value">${esc(memText)}</div>
+              </div>
+              <canvas class="spark" id="spark-mem-${idx}" width="110" height="28"></canvas>
+            </div>
+            <div class="server-tile storage">
+              <div class="server-metric">
+                <div class="label">Storage</div>
+              </div>
+              <div class="disk-rings">
+                ${disks.length ? disks.map(d => `
+                  <div class="disk-ring" style="--p:${Math.min(100, Number(d.percent||0))}" title="${esc(d.path)}">
+                    <span>${fmtGb(d.used_gb)}<br>${fmtGb(d.total_gb)}</span>
+                  </div>`).join('') : '<span class="muted" style="font-size:.8rem">No disks</span>'}
+              </div>
+            </div>
           </div>
-          <canvas class="spark" id="spark-cpu-${idx}" width="72" height="28"></canvas>
-          <div class="server-metric">
-            <div class="label">Memory</div>
-            <div class="value">${memText}</div>
-          </div>
-          <canvas class="spark" id="spark-mem-${idx}" width="72" height="28"></canvas>
-          <div class="disk-rings">
-            ${disks.length ? disks.map(d => `
-              <div class="disk-ring" style="--p:${Math.min(100, Number(d.percent||0))}" title="${d.path}">
-                <span>${fmtGb(d.used_gb)}<br>${fmtGb(d.total_gb)}</span>
-              </div>`).join('') : '<span class="muted" style="font-size:.8rem">No disks</span>'}
-          </div>
-        </div>`;
+        </article>`;
     }).join('');
 
     servers.forEach((s, idx) => {
@@ -269,12 +284,12 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
     if (!users?.length) { el.innerHTML = emptyHtml(); return; }
     el.innerHTML = users.map(u => {
       const label = u.email || u.name || ('User '+u.id);
-      const initial = (label[0] || '?').toUpperCase();
+      const initial = (String(label)[0] || '?').toUpperCase();
       return `<div class="user-row">
-        <div class="avatar">${initial}</div>
+        <div class="avatar">${esc(initial)}</div>
         <div class="user-meta">
-          <div class="email">${label}</div>
-          <div class="id">ID: ${u.id ?? '—'}</div>
+          <div class="email">${esc(label)}</div>
+          <div class="id">ID: ${esc(u.id ?? '—')}</div>
         </div>
         <div class="user-count">${fmt(u.count)}</div>
       </div>`;
@@ -287,7 +302,7 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
     if (!queues.length) { el.innerHTML = emptyHtml(); return; }
     el.innerHTML = `<div class="queues-scroll">${queues.map((q, i) => `
       <div class="queue-row">
-        <div class="qname">${q.key}</div>
+        <div class="qname">${esc(q.key)}</div>
         <div class="chart-box chart-box-queue">
           <canvas id="queue-chart-${i}"></canvas>
         </div>
@@ -340,7 +355,7 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
       </div>
       ${keys.length ? `<table class="compact"><thead><tr><th>Key</th><th>Hits</th><th>Misses</th><th>Hit rate</th></tr></thead>
         <tbody>${keys.map(k => `<tr>
-          <td class="mono" style="max-width:12rem;overflow:hidden;text-overflow:ellipsis">${k.key}</td>
+          <td class="mono" style="max-width:12rem;overflow:hidden;text-overflow:ellipsis">${esc(k.key)}</td>
           <td class="num">${fmt(k.hits)}</td>
           <td class="num">${fmt(k.misses)}</td>
           <td class="num">${k.hit_rate == null ? '—' : k.hit_rate+'%'}</td>
@@ -352,8 +367,8 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
     if (!rows?.length) { el.innerHTML = emptyHtml(); return; }
     el.innerHTML = `<table class="compact"><thead><tr><th>Exception</th><th>Count</th></tr></thead><tbody>
       ${rows.map(r => `<tr>
-        <td><div style="font-weight:600">${r.name}</div>
-          <div class="muted" style="font-size:.78rem;margin-top:.15rem">${r.message || ''}${r.file ? ' · '+r.file : ''}</div></td>
+        <td><div style="font-weight:600">${esc(r.name)}</div>
+          <div class="muted" style="font-size:.78rem;margin-top:.15rem">${esc(r.message || '')}${r.file ? ' · '+esc(r.file) : ''}</div></td>
         <td class="num">${fmt(r.count)}</td>
       </tr>`).join('')}
     </tbody></table>`;
@@ -364,7 +379,7 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
     if (!rows?.length) { el.innerHTML = emptyHtml(); return; }
     el.innerHTML = `<table class="compact"><thead><tr><th>Method / URI</th><th>Count</th><th>Slowest</th></tr></thead><tbody>
       ${rows.map(r => `<tr>
-        <td class="mono">${r.name}</td>
+        <td class="mono">${esc(r.name)}</td>
         <td class="num">${fmt(r.count)}</td>
         <td class="num">${fmtMs(r.slowest_ms)}</td>
       </tr>`).join('')}
@@ -376,8 +391,8 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
     if (!rows?.length) { el.innerHTML = emptyHtml(); return; }
     el.innerHTML = `<table class="compact"><thead><tr><th>Job</th><th>Count</th><th>Slowest</th></tr></thead><tbody>
       ${rows.map(r => `<tr>
-        <td class="mono">${r.name}</td>
-        <td class="num">${fmt(r.count)}${r.failed ? ` <span class="badge error">${r.failed} failed</span>` : ''}</td>
+        <td class="mono">${esc(r.name)}</td>
+        <td class="num">${fmt(r.count)}${r.failed ? ` <span class="badge error">${Number(r.failed)} failed</span>` : ''}</td>
         <td class="num">${fmtMs(r.slowest_ms)}</td>
       </tr>`).join('')}
     </tbody></table>`;
@@ -388,8 +403,8 @@ stdout_logfile=/path/to/your-app/storage/logs/kaveh-check.log</pre>
     if (!rows?.length) { el.innerHTML = emptyHtml(); return; }
     el.innerHTML = `<table class="compact"><thead><tr><th>Query</th><th>Count</th><th>Slowest</th></tr></thead><tbody>
       ${rows.map(r => `<tr>
-        <td><div class="sql">${r.sql}</div>
-          ${r.location ? `<div class="muted" style="font-size:.75rem;margin-top:.3rem">${r.location}</div>` : ''}</td>
+        <td><div class="sql">${esc(r.sql)}</div>
+          ${r.location ? `<div class="muted" style="font-size:.75rem;margin-top:.3rem">${esc(r.location)}</div>` : ''}</td>
         <td class="num">${fmt(r.count)}</td>
         <td class="num">${fmtMs(r.slowest_ms)}</td>
       </tr>`).join('')}

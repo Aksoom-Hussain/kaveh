@@ -322,6 +322,7 @@ php artisan queue:work   # supervisord / Horizon in production
 - Treat API keys like passwords; rotate from **Projects**.
 - Context is redacted (passwords, tokens, auth headers) before ship.
 - Lock down `viewKaveh` before exposing `/kaveh` on the public internet.
+- `/kaveh/register` closes after the first user unless `KAVEH_ALLOW_REGISTRATION=true`.
 - Prefer HTTPS for `KAVEH_SERVER_URL`.
 
 More: [docs/security.md](docs/security.md)
