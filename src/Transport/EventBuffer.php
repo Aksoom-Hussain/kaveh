@@ -74,9 +74,18 @@ final class EventBuffer
 
             if (config('kaveh.batch.use_queue')) {
                 try {
-                    FlushEventsJob::dispatch(
-                        array_map(static fn (EventEnvelope $e): array => $e->toArray(), $batch)
-                    )->onQueue((string) config('kaveh.batch.queue', 'default'));
+                    $payloads = array_map(static fn (EventEnvelope $e): array => $e->toArray(), $batch);
+                    $pending = app()->bound(PendingFlush::class) ? app(PendingFlush::class) : null;
+
+                    if ($pending instanceof PendingFlush && $pending->supported()) {
+                        $pending->push($payloads);
+                        $pending->schedule();
+
+                        return;
+                    }
+
+                    FlushEventsJob::dispatch($payloads)
+                        ->onQueue((string) config('kaveh.batch.queue', 'default'));
 
                     // Handed off: the job (and the queue's own retries) own it now.
                     return;

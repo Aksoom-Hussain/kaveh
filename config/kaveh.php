@@ -104,6 +104,10 @@ return [
         'size' => (int) env('KAVEH_BATCH_SIZE', 50),
         'use_queue' => (bool) env('KAVEH_USE_QUEUE', true),
         'queue' => env('KAVEH_QUEUE', 'default'),
+        // Park leftover request events in Redis and drain them with one job.
+        // Without this, Octane enqueues a FlushEventsJob per HTTP request.
+        'coalesce' => filter_var(env('KAVEH_COALESCE', true), FILTER_VALIDATE_BOOLEAN),
+        'coalesce_delay' => (int) env('KAVEH_COALESCE_DELAY', 1),
         // Ceiling on events held in memory awaiting a successful ship, and the
         // cooldown after a failed send before the size-threshold flush retries.
         'max_pending' => (int) env('KAVEH_MAX_PENDING', EventBuffer::MAX_PENDING_EVENTS),

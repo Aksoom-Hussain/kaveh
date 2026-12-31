@@ -52,7 +52,9 @@ abstract class TestCase extends Orchestra
         $app['config']->set('kaveh.fail_silently', true);
         $app['config']->set('kaveh.debug', false);
         $app['config']->set('kaveh.batch.use_queue', false);
+        $app['config']->set('kaveh.batch.coalesce', false);
         $app['config']->set('kaveh.batch.size', 50);
+        \Kaveh\Transport\PendingFlush::resetRedisProbe();
         $app['config']->set('kaveh.circuit_breaker.enabled', false);
         // Watchers are registered explicitly by the tests that exercise them.
         $app['config']->set('kaveh.watchers', []);

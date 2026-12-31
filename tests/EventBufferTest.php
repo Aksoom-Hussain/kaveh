@@ -19,6 +19,7 @@ use Kaveh\Contracts\IngestBatch;
 use Kaveh\Jobs\FlushEventsJob;
 use Kaveh\Storage\LocalEventStore;
 use Kaveh\Transport\EventBuffer;
+use Kaveh\Transport\PendingFlush;
 use Kaveh\Transport\RemoteTransport;
 
 /**
@@ -268,6 +269,74 @@ final class EventBufferTest extends TestCase
                 && $job->events[1]['name'] === 'queued.b'
                 && $job->queue === 'monitoring';
         });
+    }
+
+    public function test_queued_mode_coalesces_request_flushes_into_one_job(): void
+    {
+        $this->fakeTransport();
+        Queue::fake();
+        $pending = PendingFlush::memory();
+        $this->app->instance(PendingFlush::class, $pending);
+        config([
+            'kaveh.batch.use_queue' => true,
+            'kaveh.batch.coalesce' => true,
+            'kaveh.batch.queue' => 'telemetry',
+            'kaveh.batch.size' => 50,
+        ]);
+
+        $buffer = $this->buffer();
+        $buffer->push($this->event('req.a'));
+        $buffer->flush();
+        $buffer->push($this->event('req.b'));
+        $buffer->flush();
+
+        $this->assertSame(2, $pending->count());
+        Queue::assertPushed(FlushEventsJob::class, 1);
+        Queue::assertPushed(FlushEventsJob::class, function (FlushEventsJob $job) {
+            return $job->events === []
+                && $job->queue === 'telemetry'
+                && $job->delay !== null;
+        });
+    }
+
+    public function test_flush_job_ships_coalesced_pending_events(): void
+    {
+        $transport = $this->fakeTransport();
+        Queue::fake();
+        $pending = PendingFlush::memory();
+        $this->app->instance(PendingFlush::class, $pending);
+        config(['kaveh.batch.coalesce' => true, 'kaveh.batch.use_queue' => true]);
+
+        $pending->push([
+            $this->event('held.a')->toArray(),
+            $this->event('held.b')->toArray(),
+        ]);
+
+        (new FlushEventsJob)->handle($transport);
+
+        $this->assertSame(0, $pending->count());
+        $this->assertSame(['held.a', 'held.b'], array_column($this->sentEvents(), 'name'));
+    }
+
+    public function test_flush_job_requeues_drained_events_when_ingest_fails(): void
+    {
+        $stack = HandlerStack::create(new MockHandler([new GuzzleResponse(500, [], 'nope')]));
+        $transport = new RemoteTransport(new Client(['handler' => $stack]));
+        Queue::fake();
+        $pending = PendingFlush::memory();
+        $this->app->instance(PendingFlush::class, $pending);
+        config(['kaveh.batch.coalesce' => true, 'kaveh.batch.use_queue' => true]);
+
+        $pending->push([$this->event('retry.held')->toArray()]);
+
+        try {
+            (new FlushEventsJob)->handle($transport);
+            $this->fail('ingest failure should throw so the queue can retry');
+        } catch (\RuntimeException) {
+        }
+
+        $this->assertSame(1, $pending->count());
+        $this->assertSame('retry.held', $pending->drain(1)[0]['name']);
     }
 
     public function test_flush_job_ships_every_event_it_was_given(): void

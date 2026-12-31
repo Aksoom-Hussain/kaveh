@@ -28,6 +28,7 @@ use Kaveh\Storage\LocalEventStore;
 use Kaveh\Support\Redactor;
 use Kaveh\Support\Silencer;
 use Kaveh\Transport\EventBuffer;
+use Kaveh\Transport\PendingFlush;
 use Kaveh\Transport\RemoteTransport;
 use Kaveh\Watchers\ExceptionWatcher;
 use Kaveh\Watchers\JobWatcher;
@@ -53,6 +54,7 @@ class KavehServiceProvider extends ServiceProvider
         $this->app->singleton(Redactor::class);
         $this->app->singleton(RemoteTransport::class);
         $this->app->singleton(LocalEventStore::class);
+        $this->app->singleton(PendingFlush::class);
         $this->app->singleton(EventBuffer::class);
         $this->app->singleton(KavehManager::class);
     }
